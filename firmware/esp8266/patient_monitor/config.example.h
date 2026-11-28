@@ -26,7 +26,9 @@
 #define HEART_RATE_MAX_VALID 220
 #define TEMP_MIN_VALID       25.0f
 #define TEMP_MAX_VALID       45.0f
+#ifndef DEVICE_DISCONNECTED_C
 #define DEVICE_DISCONNECTED_C -127.0f
+#endif
 
 // Pulse Sensor Peak Detection Parameters
 #define PULSE_MIN_AMPLITUDE        30   // Minimum peak-to-trough amplitude to count as beat
