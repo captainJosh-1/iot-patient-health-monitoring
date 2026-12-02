@@ -38,7 +38,7 @@
         "$patientId": {
           ".read": "auth != null && root.child('doctors').child(auth.uid).exists()",
           ".write": "auth != null && newData.exists() && (root.child('doctors').child(auth.uid).exists() || (root.child('authorized_devices').child(auth.uid).exists() && root.child('authorized_devices').child(auth.uid).child('assignedPatientId').val() === $patientId && root.child('authorized_devices').child(auth.uid).child('deviceId').val() === newData.child('deviceId').val()))",
-          ".validate": "newData.hasChildren(['patientId', 'deviceId', 'heartRate', 'temperature', 'timestamp']) && newData.child('patientId').val() === $patientId && (root.child('doctors').child(auth.uid).exists() || newData.child('deviceId').val() === root.child('authorized_devices').child(auth.uid).child('deviceId').val()) && newData.child('heartRate').isNumber() && newData.child('heartRate').val() >= 30 && newData.child('heartRate').val() <= 220 && newData.child('temperature').isNumber() && newData.child('temperature').val() >= 25.0 && newData.child('temperature').val() <= 45.0 && newData.child('timestamp').isNumber()"
+          ".validate": "newData.hasChildren(['patientId', 'deviceId', 'heartRate', 'timestamp']) && newData.child('patientId').val() === $patientId && (root.child('doctors').child(auth.uid).exists() || newData.child('deviceId').val() === root.child('authorized_devices').child(auth.uid).child('deviceId').val()) && newData.child('heartRate').isNumber() && newData.child('heartRate').val() >= 30 && newData.child('heartRate').val() <= 220 && (!newData.hasChild('temperature') || newData.child('temperature').val() === null || (newData.child('temperature').isNumber() && newData.child('temperature').val() >= 25.0 && newData.child('temperature').val() <= 45.0)) && newData.child('timestamp').isNumber()"
         }
       },
       "history": {
@@ -47,7 +47,7 @@
           ".indexOn": ["timestamp"],
           "$timestampId": {
             ".write": "auth != null && !data.exists() && newData.exists() && (root.child('doctors').child(auth.uid).exists() || (root.child('authorized_devices').child(auth.uid).exists() && root.child('authorized_devices').child(auth.uid).child('assignedPatientId').val() === $patientId))",
-            ".validate": "newData.hasChildren(['heartRate', 'temperature', 'timestamp']) && newData.child('timestamp').isNumber() && newData.child('heartRate').isNumber() && newData.child('heartRate').val() >= 30 && newData.child('heartRate').val() <= 220 && newData.child('temperature').isNumber() && newData.child('temperature').val() >= 25.0 && newData.child('temperature').val() <= 45.0"
+            ".validate": "newData.hasChildren(['heartRate', 'timestamp']) && newData.child('timestamp').isNumber() && newData.child('heartRate').isNumber() && newData.child('heartRate').val() >= 30 && newData.child('heartRate').val() <= 220 && (!newData.hasChild('temperature') || newData.child('temperature').val() === null || (newData.child('temperature').isNumber() && newData.child('temperature').val() >= 25.0 && newData.child('temperature').val() <= 45.0))"
           }
         }
       }

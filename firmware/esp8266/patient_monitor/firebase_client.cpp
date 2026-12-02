@@ -224,21 +224,25 @@ bool publishHeartbeat(bool isSensorsActive) {
   return sendHttpRequest("PUT", url, payload);
 }
 
+static bool isValidTemperatureValue(float temperature) {
+  return (temperature != DEVICE_DISCONNECTED_C &&
+          temperature >= TEMP_MIN_VALID &&
+          temperature <= TEMP_MAX_VALID);
+}
+
 /**
  * Publishes latest vitals strictly matching database.rules.json:
  * PUT /vitals/latest/{patientId}.json?auth={idToken}
- * Required fields: patientId, deviceId, heartRate (30..220), temperature (25.0..45.0), timestamp (number)
+ * Required fields: patientId, deviceId, heartRate (30..220), timestamp (number)
+ * Optional/nullable field: temperature (25.0..45.0 or null when sensor disconnected)
  */
 bool publishLatestVitals(int heartRate, float temperature) {
   if (!isFirebaseAuthValid()) {
     return false;
   }
 
-  // Strict physiological validation
+  // Strict physiological validation for heart rate
   if (heartRate < HEART_RATE_MIN_VALID || heartRate > HEART_RATE_MAX_VALID) {
-    return false;
-  }
-  if (temperature < TEMP_MIN_VALID || temperature > TEMP_MAX_VALID) {
     return false;
   }
 
@@ -253,7 +257,11 @@ bool publishLatestVitals(int heartRate, float temperature) {
   doc["patientId"] = PATIENT_ID;
   doc["deviceId"] = DEVICE_ID;
   doc["heartRate"] = heartRate;
-  doc["temperature"] = serialized(String(temperature, 1));
+  if (isValidTemperatureValue(temperature)) {
+    doc["temperature"] = serialized(String(temperature, 1));
+  } else {
+    doc["temperature"] = nullptr;
+  }
   doc["timestamp"] = nowMs;
 
   String payload;
@@ -265,7 +273,8 @@ bool publishLatestVitals(int heartRate, float temperature) {
 /**
  * Appends historical reading strictly matching database.rules.json:
  * POST /vitals/history/{patientId}.json?auth={idToken}
- * Required fields: heartRate (30..220), temperature (25.0..45.0), timestamp (number)
+ * Required fields: heartRate (30..220), timestamp (number)
+ * Optional/nullable field: temperature (25.0..45.0 or null when sensor disconnected)
  */
 bool publishHistoricalVitals(int heartRate, float temperature) {
   if (!isFirebaseAuthValid()) {
@@ -273,9 +282,6 @@ bool publishHistoricalVitals(int heartRate, float temperature) {
   }
 
   if (heartRate < HEART_RATE_MIN_VALID || heartRate > HEART_RATE_MAX_VALID) {
-    return false;
-  }
-  if (temperature < TEMP_MIN_VALID || temperature > TEMP_MAX_VALID) {
     return false;
   }
 
@@ -288,7 +294,11 @@ bool publishHistoricalVitals(int heartRate, float temperature) {
 
   JsonDocument doc;
   doc["heartRate"] = heartRate;
-  doc["temperature"] = serialized(String(temperature, 1));
+  if (isValidTemperatureValue(temperature)) {
+    doc["temperature"] = serialized(String(temperature, 1));
+  } else {
+    doc["temperature"] = nullptr;
+  }
   doc["timestamp"] = nowMs;
 
   String payload;

@@ -29,14 +29,14 @@ bool publishHeartbeat(bool isSensorsActive);
 /**
  * Publishes instantaneous telemetry strictly matching database.rules.json:
  * PUT /vitals/latest/{patientId}.json?auth={idToken}
- * Payload: { "patientId": "patient_01", "deviceId": "esp8266_01", "heartRate": <30..220>, "temperature": <25.0..45.0>, "timestamp": <epoch_ms> }
+ * Payload: { "patientId": "patient_01", "deviceId": "esp8266_01", "heartRate": <30..220>, "temperature": <25.0..45.0 | null>, "timestamp": <epoch_ms> }
  */
 bool publishLatestVitals(int heartRate, float temperature);
 
 /**
  * Appends historical reading strictly matching database.rules.json:
  * POST /vitals/history/{patientId}.json?auth={idToken}
- * Payload: { "heartRate": <30..220>, "temperature": <25.0..45.0>, "timestamp": <epoch_ms> }
+ * Payload: { "heartRate": <30..220>, "temperature": <25.0..45.0 | null>, "timestamp": <epoch_ms> }
  */
 bool publishHistoricalVitals(int heartRate, float temperature);
 

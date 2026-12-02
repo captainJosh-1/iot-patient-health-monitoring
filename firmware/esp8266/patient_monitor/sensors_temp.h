@@ -4,31 +4,30 @@
 #include <Arduino.h>
 
 /**
- * Initialize the Dallas DS18B20 digital temperature probe on pin D2 (GPIO4).
- * Configures non-blocking conversion mode (setWaitForConversion = false).
+ * Initialize the DHT11 digital temperature sensor on pin D2 (GPIO4).
  */
 void initTemperatureSensor();
 
 /**
  * Non-blocking temperature measurement engine.
- * Called continuously in loop(); requests conversion every 3000 ms,
- * and reads results asynchronously after 750 ms without blocking loop execution.
+ * Called continuously in loop(); polls dht.readTemperature() every 3000 ms
+ * (respecting the DHT11 1-2s minimum sampling interval).
  */
 void updateTemperatureSensor();
 
 /**
- * Returns the most recent valid Body Temperature in Degrees Celsius (°C).
- * Returns -127.0f if sensor is disconnected or invalid.
+ * Returns the most recent valid Temperature in Degrees Celsius (°C).
+ * Returns DEVICE_DISCONNECTED_C (-127.0f) if sensor is disconnected or invalid.
  */
 float getLatestTemperature();
 
 /**
- * Returns true if the most recent reading falls within physiological bounds (25.0 to 45.0 °C).
+ * Returns true if the most recent reading falls within valid bounds (TEMP_MIN_VALID to TEMP_MAX_VALID).
  */
 bool isTemperatureValid();
 
 /**
- * Returns true if the DS18B20 probe is physically connected on the 1-Wire bus.
+ * Returns true if the DHT11 sensor is responding with valid temperature readings.
  */
 bool isTemperatureConnected();
 

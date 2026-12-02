@@ -85,16 +85,17 @@ void loop() {
 
     bool pulseOk = isPulseDetected();
     bool tempOk = isTemperatureValid();
-    bool isSensorsActive = pulseOk && tempOk;
+    bool isSensorsActive = pulseOk || tempOk;
 
     // A. Publish Device Heartbeat (PUT /devices/esp8266_01.json)
     if (isFirebaseAuthValid() && isTimeSynced()) {
       publishHeartbeat(isSensorsActive);
 
       // B. Publish Latest Vitals (PUT /vitals/latest/patient_01.json)
-      // Only publish when both physiological sensors are actively tracking valid data
-      if (isSensorsActive) {
-        publishLatestVitals(getLatestBpm(), getLatestTemperature());
+      // Stream live BPM telemetry even when DS18B20 temperature probe is disconnected (serialized as null)
+      if (pulseOk) {
+        float tempPayload = tempOk ? getLatestTemperature() : DEVICE_DISCONNECTED_C;
+        publishLatestVitals(getLatestBpm(), tempPayload);
       }
     }
   }
@@ -106,9 +107,10 @@ void loop() {
     bool pulseOk = isPulseDetected();
     bool tempOk = isTemperatureValid();
 
-    // Append to /vitals/history/patient_01.json only when sensors are actively valid
-    if (pulseOk && tempOk && isFirebaseAuthValid() && isTimeSynced()) {
-      publishHistoricalVitals(getLatestBpm(), getLatestTemperature());
+    // Append to /vitals/history/patient_01.json whenever valid pulse telemetry is active
+    if (pulseOk && isFirebaseAuthValid() && isTimeSynced()) {
+      float tempPayload = tempOk ? getLatestTemperature() : DEVICE_DISCONNECTED_C;
+      publishHistoricalVitals(getLatestBpm(), tempPayload);
     }
   }
 
