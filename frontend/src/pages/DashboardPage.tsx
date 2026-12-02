@@ -47,21 +47,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   // 2. Safe Fallback Vitals (when node is uninitialized or awaiting hardware)
   const currentVitals: VitalReading = liveVitals || {
     heartRate: 0,
-    temperature: 0,
+    temperature: null,
     timestamp: 0,
     status: 'NORMAL',
     deviceId: DEFAULT_DEVICE_ID,
   };
 
-  const hasLiveVitals = currentVitals.timestamp > 0;
+  const hasLiveVitals = liveVitals !== null && currentVitals.timestamp > 0;
+  const hasValidTemp =
+    hasLiveVitals &&
+    currentVitals.temperature !== null &&
+    Number.isFinite(currentVitals.temperature);
 
-  // 3. Derived Physiological Statuses
+  // 3. Derived Physiological Statuses (evaluates HR alone when temperature is null)
   const hrStatus = hasLiveVitals
     ? evaluateHeartRateStatus(currentVitals.heartRate, thresholds)
     : 'NORMAL';
-  const tempStatus = hasLiveVitals
+  const tempStatus = hasValidTemp
     ? evaluateTemperatureStatus(currentVitals.temperature, thresholds)
-    : 'NORMAL';
+    : null;
   const overallStatus = hasLiveVitals
     ? evaluateOverallStatus(hrStatus, tempStatus)
     : 'NORMAL';
@@ -228,15 +232,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* C. Overall Monitoring Status Banner */}
       <OverallStatusBanner
         status={overallStatus}
-        heartRate={currentVitals.heartRate}
-        temperature={currentVitals.temperature}
+        heartRate={hasLiveVitals ? currentVitals.heartRate : null}
+        temperature={hasValidTemp ? currentVitals.temperature : null}
       />
 
       {/* B. Primary Vital Monitoring Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <VitalCard
           title="Heart Rate"
-          value={currentVitals.heartRate}
+          value={hasLiveVitals ? currentVitals.heartRate : null}
           unit="BPM"
           status={hrStatus}
           normalRange={`${thresholds.heartRateMinNormal} – ${thresholds.heartRateMaxNormal} BPM`}
@@ -254,19 +258,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <VitalCard
           title="Body Temperature"
-          value={currentVitals.temperature}
+          value={hasValidTemp ? currentVitals.temperature : null}
           unit="°C"
           status={tempStatus}
+          disconnected={!hasValidTemp}
           normalRange={`${thresholds.tempMinNormal.toFixed(1)} – ${thresholds.tempMaxNormal.toFixed(1)} °C`}
           sensorName="DS18B20 1-Wire Probe"
           pinMapping="Pin D2 (GPIO4)"
           iconType="temp"
           deltaText={
-            hasLiveVitals
+            hasValidTemp
               ? isOffline
                 ? 'Hardware Stale'
                 : 'Live Stream'
-              : 'Awaiting Hardware'
+              : 'Probe Offline'
           }
         />
       </div>
@@ -275,11 +280,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <HeartRateChart
           data={chartData}
-          currentBpm={currentVitals.heartRate}
+          currentBpm={hasLiveVitals ? currentVitals.heartRate : null}
         />
         <TemperatureChart
           data={chartData}
-          currentTemp={currentVitals.temperature}
+          currentTemp={hasValidTemp ? currentVitals.temperature : null}
         />
       </div>
 

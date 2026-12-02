@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils';
 
 interface OverallStatusBannerProps {
   status: PhysiologicalStatus;
-  heartRate: number;
-  temperature: number;
+  heartRate: number | null;
+  temperature: number | null;
 }
 
 export const OverallStatusBanner: React.FC<OverallStatusBannerProps> = ({
@@ -15,13 +15,20 @@ export const OverallStatusBanner: React.FC<OverallStatusBannerProps> = ({
   heartRate,
   temperature,
 }) => {
+  const hrDisplay =
+    heartRate !== null && Number.isFinite(heartRate) ? `${heartRate} BPM` : '-- BPM';
+  const tempDisplay =
+    temperature !== null && Number.isFinite(temperature)
+      ? `${temperature.toFixed(1)} °C`
+      : '-- °C (Sensor Disconnected)';
+
   const getBannerDetails = () => {
     switch (status) {
       case 'NORMAL':
         return {
           icon: ShieldCheck,
           title: 'All Physiological Parameters Within Stable Baseline',
-          description: `Current vitals (Heart Rate: ${heartRate} BPM, Temperature: ${temperature.toFixed(1)} °C) conform strictly to normal demonstration clinical criteria. No immediate clinical intervention required.`,
+          description: `Current vitals (Heart Rate: ${hrDisplay}, Temperature: ${tempDisplay}) conform strictly to normal demonstration clinical criteria. No immediate clinical intervention required.`,
           badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
           containerClass: 'bg-emerald-50/50 border-emerald-200',
           iconColor: 'text-emerald-600',
@@ -30,7 +37,7 @@ export const OverallStatusBanner: React.FC<OverallStatusBannerProps> = ({
         return {
           icon: AlertTriangle,
           title: 'Physiological Warning: Parameter Approaching Clinical Margin',
-          description: `One or more vitals are borderline (Heart Rate: ${heartRate} BPM, Temperature: ${temperature.toFixed(1)} °C). Continuous patient observation recommended.`,
+          description: `One or more vitals are borderline (Heart Rate: ${hrDisplay}, Temperature: ${tempDisplay}). Continuous patient observation recommended.`,
           badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
           containerClass: 'bg-amber-50/60 border-amber-200',
           iconColor: 'text-amber-600',
@@ -39,7 +46,7 @@ export const OverallStatusBanner: React.FC<OverallStatusBannerProps> = ({
         return {
           icon: AlertOctagon,
           title: 'Acute Clinical Anomaly Detected: Immediate Attention Required',
-          description: `Critical threshold violation detected (Heart Rate: ${heartRate} BPM, Temperature: ${temperature.toFixed(1)} °C). Please evaluate sensor contact and verify patient condition immediately.`,
+          description: `Critical threshold violation detected (Heart Rate: ${hrDisplay}, Temperature: ${tempDisplay}). Please evaluate sensor contact and verify patient condition immediately.`,
           badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
           containerClass: 'bg-rose-50/70 border-rose-200',
           iconColor: 'text-rose-600',

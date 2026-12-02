@@ -5,9 +5,9 @@ export const DEFAULT_THRESHOLDS: VitalThresholds = {
   heartRateMaxNormal: 100,
   heartRateMinWarning: 50,
   heartRateMaxWarning: 115,
-  tempMinNormal: 35.0,
+  tempMinNormal: 27.0,
   tempMaxNormal: 38.0,
-  tempMinWarning: 34.0,
+  tempMinWarning: 27.0,
   tempMaxWarning: 38.9,
 };
 
@@ -24,7 +24,13 @@ export function evaluateHeartRateStatus(bpm: number, thresholds: VitalThresholds
   return 'NORMAL';
 }
 
-export function evaluateTemperatureStatus(temp: number, thresholds: VitalThresholds = DEFAULT_THRESHOLDS): PhysiologicalStatus {
+export function evaluateTemperatureStatus(
+  temp: number | null | undefined,
+  thresholds: VitalThresholds = DEFAULT_THRESHOLDS
+): PhysiologicalStatus | null {
+  if (temp === null || temp === undefined || !Number.isFinite(temp)) {
+    return null;
+  }
   if (temp < thresholds.tempMinWarning || temp >= thresholds.tempMaxWarning + 0.1) {
     return 'ABNORMAL';
   }
@@ -39,7 +45,7 @@ export function evaluateTemperatureStatus(temp: number, thresholds: VitalThresho
 
 export function evaluateOverallStatus(
   hrStatus: PhysiologicalStatus,
-  tempStatus: PhysiologicalStatus
+  tempStatus: PhysiologicalStatus | null
 ): PhysiologicalStatus {
   if (hrStatus === 'ABNORMAL' || tempStatus === 'ABNORMAL') {
     return 'ABNORMAL';

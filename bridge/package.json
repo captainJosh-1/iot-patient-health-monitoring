@@ -1,0 +1,14 @@
+{
+  "name": "patient-monitor-serial-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local USB Serial-to-Firebase Realtime Database bridge for NodeMCU ESP8266 telemetry",
+  "scripts": {
+    "start": "node serial-bridge.mjs"
+  },
+  "dependencies": {
+    "@serialport/parser-readline": "^12.0.0",
+    "serialport": "^12.0.0"
+  }
+}

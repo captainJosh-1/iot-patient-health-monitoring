@@ -8,14 +8,14 @@ import {
 
 export const DEFAULT_FALLBACK_PATIENT: PatientProfile = {
   patientId: DEFAULT_PATIENT_ID,
-  fullName: 'Eleanor Vance',
-  name: 'Eleanor Vance',
-  age: 64,
-  gender: 'Female',
-  admissionDate: '2026-11-15',
-  roomBed: 'Telemetry Suite B-12',
+  fullName: 'Loading Patient...',
+  name: 'Loading Patient...',
+  age: 0,
+  gender: 'Other',
+  admissionDate: '—',
+  roomBed: 'Telemetry Suite',
   assignedDeviceId: DEFAULT_DEVICE_ID,
-  assignedDoctor: 'Dr. Sarah Jenkins, MD',
+  assignedDoctor: 'Attending Physician',
 };
 
 export function usePatient(patientId: string = DEFAULT_PATIENT_ID) {

@@ -115,6 +115,17 @@ export function subscribeToDevice(
   );
 }
 
+function parseTemperature(rawTemp: unknown): number | null {
+  if (rawTemp === null || rawTemp === undefined) {
+    return null;
+  }
+  const num = typeof rawTemp === 'number' ? rawTemp : Number(rawTemp);
+  if (!Number.isFinite(num) || num < 25 || num > 45) {
+    return null;
+  }
+  return num;
+}
+
 // ------------------------------------------------------------------------------
 // 3. LATEST VITALS (/vitals/latest/{patientId})
 // ------------------------------------------------------------------------------
@@ -139,10 +150,7 @@ export function subscribeToLatestVitals(
       const val = snapshot.val();
       const vitals: VitalReading = {
         heartRate: typeof val.heartRate === 'number' ? val.heartRate : Number(val.heartRate) || 0,
-        temperature:
-          typeof val.temperature === 'number'
-            ? val.temperature
-            : Number(val.temperature) || 0,
+        temperature: parseTemperature(val.temperature),
         timestamp: typeof val.timestamp === 'number' ? val.timestamp : Date.now(),
         status: val.status || 'NORMAL',
         deviceId: val.deviceId || DEFAULT_DEVICE_ID,
@@ -196,10 +204,7 @@ export function subscribeToHistoricalVitals(
           timeLabel,
           timestamp: ts,
           heartRate: typeof val.heartRate === 'number' ? val.heartRate : Number(val.heartRate) || 0,
-          temperature:
-            typeof val.temperature === 'number'
-              ? val.temperature
-              : Number(val.temperature) || 0,
+          temperature: parseTemperature(val.temperature),
           status: val.status || 'NORMAL',
         });
       });

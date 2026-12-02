@@ -15,10 +15,13 @@ import { Activity } from 'lucide-react';
 
 interface HeartRateChartProps {
   data: ChartDataPoint[];
-  currentBpm: number;
+  currentBpm: number | null;
 }
 
 export const HeartRateChart: React.FC<HeartRateChartProps> = ({ data, currentBpm }) => {
+  const bpmDisplay =
+    currentBpm !== null && Number.isFinite(currentBpm) ? `${currentBpm} BPM` : '-- BPM';
+
   return (
     <Card className="p-5 bg-white">
       <CardHeader className="p-0 pb-4 flex flex-row items-center justify-between">
@@ -34,7 +37,7 @@ export const HeartRateChart: React.FC<HeartRateChartProps> = ({ data, currentBpm
 
         <div className="text-right">
           <span className="text-xs font-semibold text-muted">Current: </span>
-          <span className="font-mono font-bold text-sm text-navy-900">{currentBpm} BPM</span>
+          <span className="font-mono font-bold text-sm text-navy-900">{bpmDisplay}</span>
         </div>
       </CardHeader>
 

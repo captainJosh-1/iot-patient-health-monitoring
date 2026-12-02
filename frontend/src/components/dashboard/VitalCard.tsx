@@ -7,14 +7,15 @@ import { cn } from '@/lib/utils';
 
 interface VitalCardProps {
   title: string;
-  value: number;
+  value: number | null;
   unit: string;
-  status: PhysiologicalStatus;
+  status: PhysiologicalStatus | null;
   normalRange: string;
   sensorName: string;
   pinMapping: string;
   iconType: 'heart' | 'temp';
   deltaText?: string;
+  disconnected?: boolean;
 }
 
 export const VitalCard: React.FC<VitalCardProps> = ({
@@ -27,10 +28,15 @@ export const VitalCard: React.FC<VitalCardProps> = ({
   pinMapping,
   iconType,
   deltaText,
+  disconnected = false,
 }) => {
   const Icon: LucideIcon = iconType === 'heart' ? Heart : Thermometer;
+  const hasNumericValue = value !== null && Number.isFinite(value);
 
   const getStatusBadge = () => {
+    if (disconnected || status === null) {
+      return <Badge variant="default" dot>Sensor Disconnected</Badge>;
+    }
     switch (status) {
       case 'NORMAL':
         return <Badge variant="normal" dot>Normal</Badge>;
@@ -42,6 +48,9 @@ export const VitalCard: React.FC<VitalCardProps> = ({
   };
 
   const getBorderHighlight = () => {
+    if (disconnected || status === null) {
+      return 'border-l-4 border-l-slate-300';
+    }
     switch (status) {
       case 'NORMAL':
         return 'border-l-4 border-l-status-normal-dot';
@@ -51,6 +60,12 @@ export const VitalCard: React.FC<VitalCardProps> = ({
         return 'border-l-4 border-l-status-abnormal-dot';
     }
   };
+
+  const formattedValue = hasNumericValue
+    ? iconType === 'temp'
+      ? value.toFixed(1)
+      : String(value)
+    : '--';
 
   return (
     <Card className={cn("p-5 bg-white relative overflow-hidden transition-all", getBorderHighlight())}>
@@ -73,11 +88,11 @@ export const VitalCard: React.FC<VitalCardProps> = ({
       {/* Main Metric Value */}
       <div className="mt-4 flex items-baseline space-x-2">
         <span className="text-4xl font-bold font-mono text-navy-900 tracking-tight">
-          {iconType === 'temp' ? value.toFixed(1) : value}
+          {formattedValue}
         </span>
         <span className="text-base font-semibold text-muted">{unit}</span>
 
-        {deltaText && (
+        {deltaText && !disconnected && (
           <span className="text-xs text-slate-500 font-medium ml-2">
             ({deltaText})
           </span>
